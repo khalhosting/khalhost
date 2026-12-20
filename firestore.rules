@@ -30,6 +30,7 @@ service cloud.firestore {
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid
         && request.resource.data.status == 'baru';
       allow update: if isAdmin();
+      allow delete: if isAdmin();
     }
   }
 }
