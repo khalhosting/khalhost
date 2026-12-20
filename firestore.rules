@@ -25,6 +25,13 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
+    match /proofs/{hash} {
+      allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.img is string && request.resource.data.img.size() < 800000;
+      allow delete: if isAdmin();
+    }
+
     match /tickets/{id} {
       allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid
