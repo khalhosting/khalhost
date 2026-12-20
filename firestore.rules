@@ -20,6 +20,11 @@ service cloud.firestore {
         && request.resource.data.role == resource.data.role;
     }
 
+    match /stock/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
     match /tickets/{id} {
       allow read: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid
