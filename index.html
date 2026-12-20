@@ -182,6 +182,32 @@ details.q[open] .pl{transform:rotate(45deg)}
 details.q p{padding:0 16px 16px;font-size:13px;color:var(--mut)}
 .sup{margin-top:26px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;display:flex;flex-direction:column;gap:12px}
 .sup h3{font-size:20px;font-weight:700}
+.vis{position:relative;height:150px;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:12px;font-size:inherit;letter-spacing:0;padding:0 12px}
+.ib{width:44px;height:44px;border-radius:12px;border:1px solid rgba(255,138,31,.35);background:rgba(255,138,31,.08);display:grid;place-items:center;margin-bottom:12px}
+.cb{position:relative;z-index:1;width:62%;max-width:210px;padding:14px 10px;text-align:center;border-radius:14px;background:#171A22;border:1px solid rgba(255,138,31,.45);box-shadow:0 0 24px rgba(255,138,31,.25);display:flex;flex-direction:column;gap:2px}
+.cb small{font-size:10px;font-weight:700;letter-spacing:3px;color:var(--o)}
+.cb b{font-size:26px;font-weight:800;letter-spacing:2px}
+.cb em{font-style:normal;font-size:9px;letter-spacing:2px;color:var(--mut);font-weight:600}
+.cb.sm{width:44%;padding:16px 6px}.cb.sm b{font-size:17px;letter-spacing:0}
+.vis .ln{position:absolute;height:1px;background:linear-gradient(90deg,transparent,var(--o))}
+.fs1{animation:fs 4s ease-in-out infinite}.fs2{animation:fs 4s ease-in-out -2s infinite}
+@keyframes fs{50%{transform:translateY(-7px)}}
+.racks{display:flex;gap:14px;animation:fs 5s ease-in-out infinite}
+.rk{width:62px;height:104px;border-radius:12px;background:linear-gradient(160deg,#2C3240,#14161C);border:1px solid #3A4050;display:flex;flex-direction:column;gap:11px;padding:15px 0 0 15px}
+.rk i{width:9px;height:9px;border-radius:50%;background:#4A5060;display:block}
+.rk i:first-child{background:var(--o);box-shadow:0 0 10px var(--o);animation:blink 1.6s ease-in-out infinite}
+.rk:nth-child(2) i:first-child{animation-delay:.5s}.rk:nth-child(3) i:first-child{animation-delay:1s}
+@keyframes blink{50%{opacity:.25}}
+.nd{transform-box:fill-box;transform-origin:center;animation:pulse 2.2s ease-in-out infinite}
+.nd.d2{animation-delay:.5s}.nd.d3{animation-delay:1s}.nd.d4{animation-delay:1.5s}
+@keyframes pulse{50%{transform:scale(1.4);opacity:.65}}
+.rv{opacity:0;transform:translateY(22px);transition:opacity .7s ease,transform .7s ease}
+.rv.in{opacity:1;transform:none}
+details.q[open] p{animation:dd .35s ease both}
+@keyframes dd{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.plan.ani{animation:up .55s ease both}
+@keyframes up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.fs1,.fs2,.racks,.rk i,.nd,.plan.ani,details.q[open] p{animation:none}}
 </style>
 </head>
 <body>
@@ -257,21 +283,21 @@ details.q p{padding:0 16px 16px;font-size:13px;color:var(--mut)}
         </div>
       </div>
       <section id="inf">
-        <div class="sec-t"><div class="lb">Infrastruktur</div><h2>Ditenagai Hardware Enterprise-Grade</h2>
+        <div class="sec-t rv"><div class="lb">Infrastruktur</div><h2>Ditenagai Hardware Enterprise-Grade</h2>
           <p class="mut">Infrastruktur KhalHost dirancang untuk performa stabil bagi server game dan kebutuhan hosting, dengan NVMe SSD, DDoS Protection, dan lokasi Singapore.</p></div>
         <div class="igrid">
-          <div class="icard"><div class="vis grad">HIGH PERFORMANCE</div><h3>Prosesor High Performance</h3><p class="mut">CPU performa tinggi untuk kecepatan single-thread yang kencang dan kemampuan multi-core untuk server yang berat.</p><div class="tags"><span>vCPU</span><span>Dedicated</span><span>Bare Metal</span></div></div>
-          <div class="icard"><div class="vis grad">NVMe SSD</div><h3>NVMe SSD</h3><p class="mut">Penyimpanan NVMe mempercepat loading world, plugin, database, dan aktivitas server.</p><div class="tags"><span>NVMe</span><span>High IOPS</span></div></div>
-          <div class="icard"><div class="vis grad">SINGAPORE 🇸🇬</div><h3>Datacenter Singapore</h3><p class="mut">Server berlokasi di Singapore untuk latency rendah bagi pengguna Indonesia dan Asia Tenggara.</p><div class="tags"><span>SG 🇸🇬</span></div></div>
-          <div class="icard"><div class="vis grad">DDoS PROTECTION</div><h3>Network &amp; DDoS Protection</h3><p class="mut">Semua paket dilengkapi DDoS Protection untuk menjaga server tetap online.</p><div class="tags"><span>DDoS Protection</span><span>Uptime 99.9%</span></div></div>
+          <div class="icard rv"><div class="vis"><i class="ln" style="left:4%;top:40%;width:22%"></i><i class="ln" style="right:4%;top:40%;width:22%;transform:scaleX(-1)"></i><i class="ln" style="right:8%;top:62%;width:16%;transform:scaleX(-1)"></i><div class="cb fs1"><small>VCPU</small><b>CPU</b><em>HIGH PERFORMANCE</em></div></div><div class="ib"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFB02E" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></svg></div><h3>Prosesor High Performance</h3><p class="mut">CPU performa tinggi untuk kecepatan single-thread yang kencang dan kemampuan multi-core untuk server yang berat.</p><div class="tags"><span>vCPU</span><span>Dedicated</span><span>Bare Metal</span></div></div>
+          <div class="icard rv"><div class="vis"><div class="cb sm fs1"><b class="grad">RAM</b><em>DEDICATED</em></div><div class="cb sm fs2"><b class="grad">NVMe SSD</b><em>HIGH IOPS</em></div></div><div class="ib"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFB02E" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg></div><h3>NVMe SSD</h3><p class="mut">Penyimpanan NVMe mempercepat loading world, plugin, database, dan aktivitas server.</p><div class="tags"><span>NVMe</span><span>High IOPS</span></div></div>
+          <div class="icard rv"><div class="vis"><div class="racks"><span class="rk"><i></i><i></i><i></i><i></i></span><span class="rk"><i></i><i></i><i></i><i></i></span><span class="rk"><i></i><i></i><i></i><i></i></span></div></div><div class="ib"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFB02E" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></div><h3>Datacenter Singapore</h3><p class="mut">Server berlokasi di Singapore untuk latency rendah bagi pengguna Indonesia dan Asia Tenggara.</p><div class="tags"><span>SG 🇸🇬</span></div></div>
+          <div class="icard rv"><div class="vis"><svg viewBox="0 0 300 130" width="100%" height="100%" preserveAspectRatio="xMidYMid meet" aria-hidden="true"><g stroke="#FF8A1F" stroke-opacity=".55" stroke-width="1"><line x1="70" y1="35" x2="230" y2="95"/><line x1="230" y1="35" x2="70" y2="95"/><line x1="70" y1="65" x2="230" y2="65"/></g><g fill="#FFB02E"><circle class="nd" cx="70" cy="35" r="8"/><circle class="nd d2" cx="230" cy="35" r="8"/><circle class="nd d3" cx="70" cy="95" r="8"/><circle class="nd d4" cx="230" cy="95" r="8"/></g><circle r="3.5" fill="#FFE08A"><animateMotion path="M70,35 L230,95 L70,95 L230,35 Z" dur="6s" repeatCount="indefinite"/></circle></svg></div><div class="ib"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFB02E" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></div><h3>Network &amp; DDoS Protection</h3><p class="mut">Semua paket dilengkapi DDoS Protection untuk menjaga server tetap online.</p><div class="tags"><span>DDoS Protection</span><span>Uptime 99.9%</span></div></div>
         </div>
-        <div class="stats"><div><b>6</b><small>Jenis Paket</small></div><div><b>SG</b><small>Region Singapore</small></div><div><b>NVMe</b><small>SSD Storage</small></div><div><b>99.9%</b><small>Uptime</small></div></div>
+        <div class="stats rv"><div><b>6</b><small>Jenis Paket</small></div><div><b>SG</b><small>Region Singapore</small></div><div><b>NVMe</b><small>SSD Storage</small></div><div><b>99.9%</b><small>Uptime</small></div></div>
       </section>
       <section>
-        <div class="sec-t"><div class="lb">FAQ</div><h2 class="grad">Pertanyaan yang sering ditanya</h2><p class="mut">Jawaban singkat seputar layanan, server, pembayaran, dan keamanan KhalHost.</p></div>
-        <details class="q"><summary><span class="n">01</span><span>Game apa saja yang didukung?</span><span class="pl">+</span></summary><p>Server cocok untuk game hosting seperti Minecraft dan game lain yang berjalan di server Linux. Kalau ragu, tanyakan lewat ticket atau Discord sebelum memesan.</p></details><details class="q"><summary><span class="n">02</span><span>Apakah resource server bisa di-upgrade?</span><span class="pl">+</span></summary><p>Bisa. Buat ticket dan admin akan membantu kamu naik ke paket yang lebih besar.</p></details><details class="q"><summary><span class="n">03</span><span>Apa saja metode pembayaran yang tersedia?</span><span class="pl">+</span></summary><p>Pembayaran lewat QRIS, bisa dibayar dari GoPay, DANA, OVO, dan e-wallet atau mobile banking lain. Setelah membayar, unggah foto bukti transfer dan admin akan memeriksanya.</p></details><details class="q"><summary><span class="n">04</span><span>Bagaimana dengan keamanan server?</span><span class="pl">+</span></summary><p>Semua paket dilengkapi DDoS Protection. Login ke website hanya lewat akun Gmail, dan data pesanan hanya bisa dilihat oleh pemilik akun dan admin.</p></details><details class="q"><summary><span class="n">05</span><span>Apakah KhalHost cocok untuk pemula?</span><span class="pl">+</span></summary><p>Cocok. Mulai saja dari Basic Hosting. Untuk paket PvNode High, setup awal dibantu oleh tim kami. Kalau bingung memilih paket, buat ticket.</p></details><details class="q"><summary><span class="n">06</span><span>Di mana lokasi server KhalHost?</span><span class="pl">+</span></summary><p>Server berlokasi di Singapore 🇸🇬, dengan latency rendah untuk pengguna Indonesia dan Asia Tenggara.</p></details><details class="q"><summary><span class="n">07</span><span>Apakah tersedia proteksi DDoS?</span><span class="pl">+</span></summary><p>Ya. DDoS Protection sudah termasuk di semua paket.</p></details><details class="q"><summary><span class="n">08</span><span>Bagaimana cara membeli layanan?</span><span class="pl">+</span></summary><p>Tekan Lihat Paket Hosting, pilih paket, bayar lewat QRIS, lalu unggah foto bukti transfer. Admin akan memeriksa dan memproses pesananmu. Pantau statusnya di tab Ticket.</p></details>
+        <div class="sec-t rv"><div class="lb">FAQ</div><h2 class="grad">Pertanyaan yang sering ditanya</h2><p class="mut">Jawaban singkat seputar layanan, server, pembayaran, dan keamanan KhalHost.</p></div>
+        <details class="q rv"><summary><span class="n">01</span><span>Game apa saja yang didukung?</span><span class="pl">+</span></summary><p>Server cocok untuk game hosting seperti Minecraft dan game lain yang berjalan di server Linux. Kalau ragu, tanyakan lewat ticket atau Discord sebelum memesan.</p></details><details class="q rv"><summary><span class="n">02</span><span>Apakah resource server bisa di-upgrade?</span><span class="pl">+</span></summary><p>Bisa. Buat ticket dan admin akan membantu kamu naik ke paket yang lebih besar.</p></details><details class="q rv"><summary><span class="n">03</span><span>Apa saja metode pembayaran yang tersedia?</span><span class="pl">+</span></summary><p>Pembayaran lewat QRIS, bisa dibayar dari GoPay, DANA, OVO, dan e-wallet atau mobile banking lain. Setelah membayar, unggah foto bukti transfer dan admin akan memeriksanya.</p></details><details class="q rv"><summary><span class="n">04</span><span>Bagaimana dengan keamanan server?</span><span class="pl">+</span></summary><p>Semua paket dilengkapi DDoS Protection. Login ke website hanya lewat akun Gmail, dan data pesanan hanya bisa dilihat oleh pemilik akun dan admin.</p></details><details class="q rv"><summary><span class="n">05</span><span>Apakah KhalHost cocok untuk pemula?</span><span class="pl">+</span></summary><p>Cocok. Mulai saja dari Basic Hosting. Untuk paket PvNode High, setup awal dibantu oleh tim kami. Kalau bingung memilih paket, buat ticket.</p></details><details class="q rv"><summary><span class="n">06</span><span>Di mana lokasi server KhalHost?</span><span class="pl">+</span></summary><p>Server berlokasi di Singapore 🇸🇬, dengan latency rendah untuk pengguna Indonesia dan Asia Tenggara.</p></details><details class="q rv"><summary><span class="n">07</span><span>Apakah tersedia proteksi DDoS?</span><span class="pl">+</span></summary><p>Ya. DDoS Protection sudah termasuk di semua paket.</p></details><details class="q rv"><summary><span class="n">08</span><span>Bagaimana cara membeli layanan?</span><span class="pl">+</span></summary><p>Tekan Lihat Paket Hosting, pilih paket, bayar lewat QRIS, lalu unggah foto bukti transfer. Admin akan memeriksa dan memproses pesananmu. Pantau statusnya di tab Ticket.</p></details>
       </section>
-      <section class="sup">
+      <section class="sup rv">
         <div class="badge" style="align-self:flex-start">Support</div><h3>Butuh bantuan?</h3>
         <p class="mut" style="font-size:13px">Tim KhalHost siap membantu kebutuhan setup, migrasi, konfigurasi, maupun troubleshooting server.</p>
         <a class="btn" href="https://discord.gg/nZjZUjXfuA" target="_blank" rel="noopener">Chat via Discord</a>
@@ -467,6 +493,7 @@ function setTab(t) {
   tab = t;
   document.querySelectorAll("#tabs .tab").forEach((b) => b.classList.toggle("on", b.dataset.t === t));
   ["hm", "st", "tk", "ad"].forEach((k) => { $("p-" + k).hidden = t !== k; });
+  if (t === "st") renderPlans(true);
 }
 $("tabs").addEventListener("click", (e) => { const b = e.target.closest(".tab"); if (b) setTab(b.dataset.t); });
 
@@ -650,25 +677,25 @@ function selectCat(k) {
   stab = k;
   document.querySelectorAll("#stabs .tab").forEach((x) => x.classList.toggle("on", x.dataset.t === k));
   $("ct").textContent = CATS[k].label; $("cd").textContent = CATS[k].desc;
-  renderFeat(); renderPlans();
+  renderFeat(); renderPlans(true);
 }
-function renderPlans() {
+function renderPlans(anim) {
   const q = $("pq").value.trim().toLowerCase(), s = $("ps").value;
   const list = CATS[stab].plans.filter((p) => p.name.toLowerCase().indexOf(q) > -1);
   if (s === "1") list.sort((a, b) => a.price - b.price);
   if (s === "2") list.sort((a, b) => b.price - a.price);
   $("pcnt").textContent = list.length + " Paket";
-  $("plans").innerHTML = list.length ? list.map((p) => {
+  $("plans").innerHTML = list.length ? list.map((p, i) => {
     const rows = CATS[stab].rows(p);
-    return '<div class="plan"><img class="eye" alt="" src="' + EYE + '"><div class="ph"><h3>' + p.name + '</h3><span class="st' + (rdy(p) ? "" : " no") + '">' + (rdy(p) ? "Tersedia" : "Habis") + "</span></div>" +
+    return '<div class="plan' + (anim ? " ani" : "") + '" style="animation-delay:' + i * 70 + 'ms"><img class="eye" alt="" src="' + EYE + '"><div class="ph"><h3>' + p.name + '</h3><span class="st' + (rdy(p) ? "" : " no") + '">' + (rdy(p) ? "Tersedia" : "Habis") + "</span></div>" +
       '<div class="price">' + rpf(p.price) + " / Bulan</div>" + (stock[p.name] > 0 ? '<div class="mt" style="margin:-8px 0 10px">Sisa stock: ' + stock[p.name] + "</div>" : "") + "<ul>" + rows.map((r) => "<li>" + ic(r[0]) + "<span>" + r[1] + "</span></li>").join("") + "</ul>" +
       (rdy(p) ? '<button type="button" class="btn" data-order="' + p.name + '">Pilih ' + p.name + "</button>" : '<span class="btn off">Stok Habis</span>') + "</div>";
   }).join("") : '<div class="empty">Paket tidak ditemukan.</div>';
 }
 $("stabs").addEventListener("click", (e) => { const b = e.target.closest(".tab"); if (b) selectCat(b.dataset.t); });
 $("learn").addEventListener("click", () => { $("inf").scrollIntoView({ behavior: "smooth" }); });
-$("pq").addEventListener("input", renderPlans);
-$("ps").addEventListener("change", renderPlans);
+$("pq").addEventListener("input", () => renderPlans());
+$("ps").addEventListener("change", () => renderPlans());
 $("plans").addEventListener("click", (e) => {
   const b = e.target.closest("[data-order]"); if (!b) return;
   const p = ALLP.find((x) => x.name === b.dataset.order);
@@ -792,6 +819,12 @@ function renderStock() {
     });
   });
 }
+const still = !("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const io = still ? null : new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } }), { threshold: 0.12 });
+document.querySelectorAll("#p-hm .rv").forEach((x) => {
+  x.style.transitionDelay = Math.min(Array.prototype.indexOf.call(x.parentNode.children, x), 6) * 70 + "ms";
+  if (io) io.observe(x); else x.classList.add("in");
+});
 renderFeat(); renderPlans(); renderStock();
 </script>
 </body>
