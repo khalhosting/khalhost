@@ -208,6 +208,10 @@ details.q[open] p{animation:dd .35s ease both}
 .plan.ani{animation:up .55s ease both}
 @keyframes up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.fs1,.fs2,.racks,.rk i,.nd,.plan.ani,details.q[open] p{animation:none}}
+.sal{background:var(--card);border:1px solid var(--line);border-top:2px solid var(--o);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.sv{font-size:32px;font-weight:800;letter-spacing:-.5px}
+.sr2{display:flex;gap:10px;flex-wrap:wrap}
+.sr2 input{flex:1 1 160px;background:transparent;border:1px solid #aab2c5;color:#fff;border-radius:6px;padding:8px 12px;min-height:40px;font-family:inherit;font-size:14px}
 </style>
 </head>
 <body>
@@ -340,6 +344,8 @@ details.q[open] p{animation:dd .35s ease both}
       <div class="tabs"><select id="a-f" aria-label="Filter status"><option value="">Semua status</option><option value="baru">Baru</option><option value="proses">Diproses</option><option value="selesai">Selesai</option></select></div>
       <h3 class="sh" id="a-cnt">Ticket Member</h3>
       <div class="tl" id="a-list"></div>
+      <h3 class="sh" style="margin-top:28px">Saldo Admin</h3>
+      <div class="sal"><div class="sv grad" id="sal-v">Rp 4.521.900</div><div class="note">Hanya terlihat oleh admin. Isi angka baru untuk mengubah saldo.</div><div class="sr2"><input id="sal-i" type="number" min="0" inputmode="numeric" placeholder="Saldo baru (angka)"><button class="btn s" id="sal-b" type="button">Simpan</button></div></div>
       <h3 class="sh" style="margin-top:28px" id="m-cnt">Member</h3>
       <div class="tl" id="m-list"></div>
     </div>
@@ -365,7 +371,7 @@ details.q[open] p{animation:dd .35s ease both}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, EmailAuthProvider, linkWithCredential, signOut } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, collection, query, where, onSnapshot, deleteDoc, writeBatch } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, collection, query, where, onSnapshot, deleteDoc, writeBatch, runTransaction } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 /* ===== ISI DENGAN DATA FIREBASE KAMU ===== */
 const firebaseConfig = {
@@ -485,6 +491,7 @@ function startDash() {
   if (isAdmin) {
     unsubs.push(onSnapshot(collection(db, "tickets"), (s) => { allT = s.docs.map((d) => Object.assign({ id: d.id }, d.data())); renderAll(); }));
     unsubs.push(onSnapshot(collection(db, "users"), (s) => renderMembers(s.docs.map((d) => d.data()))));
+    unsubs.push(onSnapshot(doc(db, "settings", "saldo"), (s) => { const a = s.exists() ? s.data().amount : 4521900; $("sal-v").textContent = "Rp " + a.toLocaleString("id-ID"); }, () => {}));
   }
 }
 $("pb").addEventListener("click", () => { $("menu").hidden = !$("menu").hidden; });
@@ -504,6 +511,7 @@ function card(t, admin) {
   c.appendChild(el("div", "mt", (admin ? t.name + " \u2022 " + t.email + " \u2022 " : "") + t.category + " \u2022 " + fd(t.created)));
   c.appendChild(el("div", "ms", t.message));
   if (!admin && t.reply) { const rp = el("div", "rp"); rp.appendChild(el("small", "", "Balasan tim")); rp.appendChild(document.createTextNode(t.reply)); c.appendChild(rp); }
+  if (admin && t.credited) c.appendChild(el("div", "note", "\u2705 Sudah masuk ke saldo admin"));
   return c;
 }
 function renderMine(list) {
@@ -552,10 +560,22 @@ function renderAll() {
     bt.addEventListener("click", async () => {
       bt.disabled = true; bt.textContent = "Menyimpan...";
       try {
-        await updateDoc(doc(db, "tickets", t.id), { status: sel.value, reply: ta.value.trim(), updated: Date.now() });
-        bt.textContent = "Tersimpan";
+        const plan = ALLP.find((x) => x.name === t.plan);
+        const added = await runTransaction(db, async (tx) => {
+          const tr = doc(db, "tickets", t.id), sr = doc(db, "settings", "saldo");
+          const ts = await tx.get(tr), ss = await tx.get(sr), cur = ts.data();
+          const upd = { status: sel.value, reply: ta.value.trim(), updated: Date.now() };
+          let add = 0;
+          if (sel.value === "selesai" && plan && !cur.credited) {
+            add = plan.price; upd.credited = true;
+            tx.set(sr, { amount: (ss.exists() ? ss.data().amount : 4521900) + add, updated: Date.now() });
+          }
+          tx.update(tr, upd);
+          return add;
+        });
+        bt.textContent = added ? "Tersimpan, saldo +Rp " + added.toLocaleString("id-ID") : "Tersimpan";
       } catch (e) { bt.textContent = "Gagal, coba lagi"; }
-      setTimeout(() => { bt.disabled = false; bt.textContent = "Simpan"; if (pending) renderAll(); }, 1500);
+      setTimeout(() => { bt.disabled = false; bt.textContent = "Simpan"; if (pending) renderAll(); }, 2500);
     });
     if (t.proof) {
       const pb = el("div", "ar"), row = el("div"), vb = el("button", "btn s ghost", "Lihat Bukti"), cb = el("button", "btn s", "Cek Otomatis");
@@ -819,6 +839,14 @@ function renderStock() {
     });
   });
 }
+$("sal-b").addEventListener("click", async () => {
+  const n = parseInt($("sal-i").value, 10), b = $("sal-b");
+  if (isNaN(n) || n < 0 || n > 999999999999) { b.textContent = "Isi angka"; setTimeout(() => { b.textContent = "Simpan"; }, 1500); return; }
+  b.disabled = true; b.textContent = "...";
+  try { await setDoc(doc(db, "settings", "saldo"), { amount: n, updated: Date.now() }); $("sal-i").value = ""; b.textContent = "OK"; }
+  catch (e) { b.textContent = "Gagal"; }
+  setTimeout(() => { b.disabled = false; b.textContent = "Simpan"; }, 1200);
+});
 const still = !("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const io = still ? null : new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } }), { threshold: 0.12 });
 document.querySelectorAll("#p-hm .rv").forEach((x) => {
