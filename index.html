@@ -229,6 +229,23 @@ details.q[open] p{animation:dd .35s ease both}
 .clg{height:46px;width:auto;align-self:flex-start;display:block}
 .lnk{background:none;border:0;color:var(--o);font:inherit;font-size:12px;cursor:pointer;align-self:flex-end;padding:0;margin-top:-6px;min-height:32px}
 .err.ok{color:#4ADE80}
+.top{position:relative}
+.nav{position:absolute;right:12px;top:calc(100% + 8px);width:min(400px,calc(100vw - 24px));z-index:30;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;max-height:78vh;overflow:auto;box-shadow:0 14px 40px rgba(0,0,0,.4);animation:dd .25s ease both}
+.ni{display:block;width:100%;background:none;border:0;color:var(--tx);font:inherit;font-size:16px;font-weight:500;text-align:center;padding:11px 8px;cursor:pointer;text-decoration:none;min-height:46px}
+.ni:hover{color:var(--o)}
+.ni.home{color:var(--o);border-bottom:2px solid transparent;border-image:linear-gradient(90deg,var(--o),var(--y)) 1;margin-bottom:4px}
+.ni.dd i{font-style:normal;display:block;font-size:10px;line-height:1;color:var(--mut);transition:transform .2s}
+.ni.dd.open i{transform:rotate(180deg)}
+.ni.cta{background:linear-gradient(90deg,var(--y),var(--o));color:#1A1000;border-radius:10px;font-weight:700;margin-top:8px}
+.ni.cta:hover{color:#1A1000}
+.sub{padding:2px 0 8px;animation:dd .25s ease both}
+.sub .ni{font-size:14px;color:var(--mut);min-height:40px;padding:8px}
+.cbox{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px 16px;margin-top:8px;text-align:left}
+.cbox .ni{text-align:left;padding:10px 0;color:var(--tx)}
+.cbox .ni small{display:block;font-size:13px;color:var(--mut)}
+.cbox .ni.off{opacity:.55;pointer-events:none}
+@media(max-width:520px){.top{padding:10px 12px;gap:8px}.pb span.nm{max-width:64px}.thb{width:40px;height:40px}}
+@media(max-width:400px){.logo span{display:none}}
 </style>
 </head>
 <body>
@@ -288,7 +305,33 @@ details.q[open] p{animation:dd .35s ease both}
     <div style="display:flex;align-items:center;gap:10px"><button class="thb" id="th" type="button" aria-label="Ganti tema"></button><div class="pf">
       <button class="pb" id="pb" type="button" aria-haspopup="true"></button>
       <div class="menu" id="menu" hidden></div>
-    </div></div>
+    </div><button class="thb" id="hb" type="button" aria-label="Menu" aria-expanded="false"></button></div>
+    <nav class="nav" id="nav" hidden>
+      <button class="ni home" type="button" data-go="hm">Home</button>
+      <div><button class="ni dd" type="button">Hosting<i>▼</i></button><div class="sub" hidden>
+        <button class="ni" type="button" data-go="st" data-cat="basic">Basic Hosting</button>
+        <button class="ni" type="button" data-go="st" data-cat="medium">Medium Hosting</button></div></div>
+      <div><button class="ni dd" type="button">PvNode<i>▼</i></button><div class="sub" hidden>
+        <button class="ni" type="button" data-go="st" data-cat="pvb">PvNode Basic</button>
+        <button class="ni" type="button" data-go="st" data-cat="pvm">PvNode Medium</button>
+        <button class="ni" type="button" data-go="st" data-cat="pvh">PvNode High</button></div></div>
+      <button class="ni" type="button" data-go="st" data-cat="bm">Bare Metal Server</button>
+      <div><button class="ni dd" type="button">Support<i>▼</i></button><div class="sub" hidden>
+        <button class="ni" type="button" data-go="tk">Buat Ticket</button>
+        <a class="ni" href="https://discord.gg/nZjZUjXfuA" target="_blank" rel="noopener">Discord</a>
+        <a class="ni" href="mailto:KhalHosting@gmail.com">Email</a>
+        <a class="ni" href="https://www.tiktok.com/@khalhosting" target="_blank" rel="noopener">TikTok</a></div></div>
+      <div><button class="ni dd" type="button">Important<i>▼</i></button><div class="sub" hidden>
+        <button class="ni" type="button" data-go="hm">FAQ &amp; Infrastruktur</button>
+        <a class="ni" href="#">Privacy Policy</a></div></div>
+      <button class="ni" type="button" data-go="ad" id="nav-ad" hidden>Admin</button>
+      <div><button class="ni dd cta" type="button">Client Area <i style="display:inline">▾</i></button><div class="sub" hidden>
+        <div class="cbox">
+          <button class="ni" type="button" data-go="tk">Client Area<small>Ticket &amp; Pembayaran</small></button>
+          <a class="ni off" id="nav-panel">Server Panel<small>Panel Console (segera hadir)</small></a>
+        </div></div></div>
+      <button class="ni" type="button" id="nav-out">Keluar</button>
+    </nav>
   </div>
   <div class="wrap">
     <div class="hello"><h2 id="hi"></h2><p class="mut" style="font-size:14px">Selamat datang di dashboard KhalHost.</p></div>
@@ -512,7 +555,7 @@ function startDash() {
   if (isAdmin) mn.appendChild(el("small", "", "Role: Admin"));
   const out = el("button", "btn s ghost", "Keluar"); out.type = "button"; out.addEventListener("click", () => signOut(auth)); mn.appendChild(out);
   $("hi").textContent = "Halo, " + me.first + "!";
-  $("tab-ad").hidden = !isAdmin;
+  $("tab-ad").hidden = !isAdmin; $("nav-ad").hidden = !isAdmin;
   setTab("hm");
   unsubs.push(onSnapshot(collection(db, "stock"), (s) => { stock = {}; s.docs.forEach((d) => { stock[d.id] = d.data().count; }); renderPlans(); renderStock(); }, () => {}));
   unsubs.push(onSnapshot(query(collection(db, "tickets"), where("uid", "==", user.uid)), (s) => renderMine(s.docs.map((d) => d.data()))));
@@ -887,6 +930,20 @@ function setTheme(m) {
 }
 $("th").addEventListener("click", () => setTheme(document.documentElement.getAttribute("data-theme") === "light" ? "dark" : "light"));
 setTheme(document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark");
+const PANEL_URL = ""; /* isi link panel server (mis. Pterodactyl) jika sudah ada */
+const HB = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+const XI = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+function navSet(open) { $("nav").hidden = !open; $("hb").innerHTML = open ? XI : HB; $("hb").setAttribute("aria-expanded", String(open)); }
+if (PANEL_URL) { const a = $("nav-panel"); a.href = PANEL_URL; a.target = "_blank"; a.rel = "noopener"; a.classList.remove("off"); a.querySelector("small").textContent = "Panel Console"; }
+$("hb").addEventListener("click", () => navSet($("nav").hidden));
+document.addEventListener("click", (e) => { if (!$("nav").hidden && !e.target.closest("#nav") && !e.target.closest("#hb")) navSet(false); });
+$("nav").addEventListener("click", (e) => {
+  const d = e.target.closest(".dd");
+  if (d) { const s = d.nextElementSibling; s.hidden = !s.hidden; d.classList.toggle("open", !s.hidden); return; }
+  if (e.target.closest("[data-go], a[href]")) navSet(false);
+});
+$("nav-out").addEventListener("click", () => { navSet(false); signOut(auth); });
+navSet(false);
 const still = !("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const io = still ? null : new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } }), { threshold: 0.12 });
 document.querySelectorAll("#p-hm .rv").forEach((x) => {
