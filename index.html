@@ -20,7 +20,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}
-:root{--o:#FF8A1F;--y:#FFC93C;--bg:#1E222B;--card:#272B36;--line:#3A4050;--mut:#9AA3B8;--tx:#fff;--bg2:#232733;--box:#2A2F3B;--deep:#1E222B;--plan1:#2B3040;--plan2:#232733;--ft:#181B23;--vis:#1B1F28;--cbg:#171A22;--pl:#343A4A;--fx:var(--fx);color-scheme:dark}
+:root{--o:#FF8A1F;--y:#FFC93C;--bg:#1E222B;--card:#272B36;--line:#3A4050;--mut:#9AA3B8;--tx:#fff;--bg2:#000;--box:#2A2F3B;--deep:#1E222B;--plan1:#2B3040;--plan2:#232733;--ft:#181B23;--vis:#1B1F28;--cbg:#171A22;--pl:#343A4A;--fx:var(--fx);color-scheme:dark}
 html[data-theme=light]{--y:#D98200;--o:#E8650A;--bg:#F4F5F9;--card:#FFFFFF;--line:#DADDE7;--mut:#5E667A;--tx:#161923;--bg2:#FFFFFF;--box:#FFFFFF;--deep:#EEF0F6;--plan1:#FFFFFF;--plan2:#F6F7FB;--ft:#EEF0F6;--vis:#EEF0F6;--cbg:#FFFFFF;--pl:#E6E8F0;--fx:#2B2F3B;color-scheme:light}
 .auth-l{color:var(--tx)}
 .thb{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:transparent;display:grid;place-items:center;cursor:pointer;color:var(--tx);flex:none}
@@ -229,8 +229,9 @@ details.q[open] p{animation:dd .35s ease both}
 .clg{height:46px;width:auto;align-self:flex-start;display:block}
 .lnk{background:none;border:0;color:var(--o);font:inherit;font-size:12px;cursor:pointer;align-self:flex-end;padding:0;margin-top:-6px;min-height:32px}
 .err.ok{color:#4ADE80}
-.top{position:relative}
-.nav{position:absolute;right:12px;top:calc(100% + 8px);width:min(400px,calc(100vw - 24px));z-index:30;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px;max-height:78vh;overflow:auto;box-shadow:0 14px 40px rgba(0,0,0,.4);animation:dd .25s ease both}
+.top{position:sticky;top:0;z-index:40}
+#inf{scroll-margin-top:72px}
+.nav{position:absolute;right:12px;top:calc(100% + 8px);width:min(400px,calc(100vw - 24px));z-index:30;background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:12px 14px;max-height:78vh;overflow:auto;box-shadow:0 14px 40px rgba(0,0,0,.4);animation:dd .25s ease both}
 .ni{display:block;width:100%;background:none;border:0;color:var(--tx);font:inherit;font-size:16px;font-weight:500;text-align:center;padding:11px 8px;cursor:pointer;text-decoration:none;min-height:46px}
 .ni:hover{color:var(--o)}
 .ni.home{color:var(--o);border-bottom:2px solid transparent;border-image:linear-gradient(90deg,var(--o),var(--y)) 1;margin-bottom:4px}
@@ -935,7 +936,7 @@ const HB = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="
 const XI = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 function navSet(open) { $("nav").hidden = !open; $("hb").innerHTML = open ? XI : HB; $("hb").setAttribute("aria-expanded", String(open)); }
 if (PANEL_URL) { const a = $("nav-panel"); a.href = PANEL_URL; a.target = "_blank"; a.rel = "noopener"; a.classList.remove("off"); a.querySelector("small").textContent = "Panel Console"; }
-$("hb").addEventListener("click", () => navSet($("nav").hidden));
+$("hb").addEventListener("click", (e) => { e.stopPropagation(); navSet($("nav").hidden); });
 document.addEventListener("click", (e) => { if (!$("nav").hidden && !e.target.closest("#nav") && !e.target.closest("#hb")) navSet(false); });
 $("nav").addEventListener("click", (e) => {
   const d = e.target.closest(".dd");
