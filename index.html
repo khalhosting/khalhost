@@ -257,6 +257,18 @@ details.q[open] p{animation:dd .35s ease both}
 .hero .btn.ghost{color:#fff;border-color:rgba(255,255,255,.45);background:rgba(0,0,0,.35)}
 @media(min-width:820px){.hero{flex-direction:column;justify-content:center;padding:40px 44px;min-height:380px}.hero:before{background:linear-gradient(90deg,rgba(0,0,0,.86),rgba(0,0,0,.5) 55%,rgba(0,0,0,.12))}}
 @media(prefers-reduced-motion:reduce){.hero-bg{display:none}}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:35}
+.adm2{display:grid;grid-template-columns:1fr;gap:24px}
+@media(min-width:900px){.adm2{grid-template-columns:3fr 2fr;align-items:start}}
+.ss{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:14px;margin-bottom:8px}
+.ss .rt{display:flex;align-items:center;gap:10px;font-size:11px;font-weight:700;letter-spacing:1px;color:var(--mut)}
+.sw{width:48px;height:28px;border-radius:99px;background:var(--line);border:0;position:relative;cursor:pointer;flex:none}
+.sw:after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}
+.sw.on{background:linear-gradient(90deg,var(--y),var(--o))}.sw.on:after{left:23px}
+.sw:disabled{opacity:.6;cursor:wait}
+.sbn{border-radius:12px;padding:12px 16px;font-size:14px;font-weight:600;margin-bottom:16px;background:linear-gradient(90deg,rgba(255,201,60,.18),rgba(255,138,31,.18));border:1px solid rgba(255,138,31,.4)}
+html[data-season=natal] .sbn{background:linear-gradient(90deg,rgba(220,38,38,.25),rgba(22,163,74,.25));border-color:rgba(220,38,38,.55)}
+html[data-season=halloween] .sbn{background:linear-gradient(90deg,rgba(124,58,237,.28),rgba(255,138,31,.25));border-color:rgba(167,100,255,.55)}
 </style>
 </head>
 <body>
@@ -345,6 +357,7 @@ details.q[open] p{animation:dd .35s ease both}
     </nav>
   </div>
   <div class="wrap">
+    <div class="sbn" id="sbn" hidden></div>
     <div class="hello"><h2 id="hi"></h2><p class="mut" style="font-size:14px">Selamat datang di dashboard KhalHost.</p></div>
     <div class="tabs" id="tabs"><button class="tab on" data-t="hm" type="button">Beranda</button><button class="tab" data-t="st" type="button">Paket Hosting</button><button class="tab" data-t="tk" type="button">Ticket</button><button class="tab" data-t="ad" id="tab-ad" type="button" hidden>Admin</button></div>
 
@@ -410,9 +423,10 @@ details.q[open] p{animation:dd .35s ease both}
     </div>
 
     <div id="p-ad" hidden>
-      <h3 class="sh">Stock Paket</h3>
+      <div class="adm2"><div><h3 class="sh">Stock Paket</h3>
       <p class="note" style="margin:-6px 0 12px">Isi jumlah stock lalu tekan Simpan. Stock 0 berarti Habis. Paket yang belum diatur tampil Ready tanpa batas.</p>
-      <div class="stk" id="stk"></div>
+      <div class="stk" id="stk"></div></div>
+      <div><h3 class="sh">Mode Musim</h3><p class="note" style="margin:-6px 0 12px">Efeknya terlihat oleh semua pengguna yang sedang login. Hanya satu musim yang bisa aktif.</p><div id="ssn"></div></div></div>
       <div class="tabs"><select id="a-f" aria-label="Filter status"><option value="">Semua status</option><option value="baru">Baru</option><option value="proses">Diproses</option><option value="selesai">Selesai</option></select></div>
       <h3 class="sh" id="a-cnt">Ticket Member</h3>
       <div class="tl" id="a-list"></div>
@@ -440,6 +454,7 @@ details.q[open] p{animation:dd .35s ease both}
   </div>
 </div>
 
+<canvas id="fx" aria-hidden="true"></canvas>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import { getAuth, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, EmailAuthProvider, linkWithCredential, signOut, sendPasswordResetEmail } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
@@ -531,7 +546,7 @@ $("al-go").addEventListener("click", async () => {
 /* ---------- auth state ---------- */
 onAuthStateChanged(auth, async (u) => {
   unsubs.forEach((f) => f()); unsubs = [];
-  if (!u) { user = null; me = null; show("v-login"); return; }
+  if (!u) { applySeason(""); user = null; me = null; show("v-login"); return; }
   const mail = (u.email || "").toLowerCase();
   if (!mail.endsWith("@gmail.com")) { await signOut(auth); $("l-err").textContent = "Hanya akun Gmail yang bisa masuk."; return; }
   user = u; isAdmin = mail === ADMIN_EMAIL;
@@ -568,6 +583,7 @@ function startDash() {
   $("hi").textContent = "Halo, " + me.first + "!";
   $("tab-ad").hidden = !isAdmin; $("nav-ad").hidden = !isAdmin;
   setTab("hm");
+  unsubs.push(onSnapshot(doc(db, "settings", "season"), (s) => applySeason(s.exists() ? (s.data().active || "") : ""), () => {}));
   unsubs.push(onSnapshot(collection(db, "stock"), (s) => { stock = {}; s.docs.forEach((d) => { stock[d.id] = d.data().count; }); renderPlans(); renderStock(); }, () => {}));
   unsubs.push(onSnapshot(query(collection(db, "tickets"), where("uid", "==", user.uid)), (s) => renderMine(s.docs.map((d) => d.data()))));
   if (isAdmin) {
@@ -956,6 +972,65 @@ $("nav").addEventListener("click", (e) => {
 $("nav-out").addEventListener("click", () => { navSet(false); signOut(auth); });
 navSet(false);
 if (HERO_GIF) { const hb = $("hero-bg"); hb.onerror = () => { hb.hidden = true; }; hb.onload = () => { hb.hidden = false; }; hb.src = HERO_GIF; }
+
+/* ---------- mode musim ---------- */
+const SEAS = {
+  natal: { label: "Natal", ico: "\uD83C\uDF84", msg: "\uD83C\uDF84 Selamat Natal! Nikmati suasana liburan bersama KhalHost." },
+  newyear: { label: "Tahun Baru", ico: "\uD83C\uDF86", msg: "\uD83C\uDF86 Selamat Tahun Baru! Semoga server kamu makin kencang tahun ini." },
+  halloween: { label: "Halloween", ico: "\uD83C\uDF83", msg: "\uD83C\uDF83 Happy Halloween! Server kami aman dari hantu dan DDoS." }
+};
+const SEAS_ORDER = ["natal", "halloween", "newyear"];
+const fx = $("fx"), fc = fx.getContext("2d");
+let seasonK = "", fxRaf = 0, fxP = [], seasonBusy = false;
+function fxStop() { cancelAnimationFrame(fxRaf); fxRaf = 0; fxP = []; fc.setTransform(1, 0, 0, 1, 0, 0); fc.clearRect(0, 0, fx.width, fx.height); }
+function fxStart(k) {
+  fxStop();
+  if (!k || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const dpr = window.devicePixelRatio || 1, W = window.innerWidth, H = window.innerHeight;
+  fx.width = W * dpr; fx.height = H * dpr; fc.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const COL = ["#FFC93C", "#FF8A1F", "#FF4D6D", "#4DD2FF", "#7CFF6B"], EM = ["\uD83C\uDF83", "\uD83E\uDD87", "\uD83D\uDC7B"];
+  const n = k === "halloween" ? 20 : 46;
+  for (let i = 0; i < n; i++) fxP.push({ x: Math.random() * W, y: Math.random() * H, v: 0.6 + Math.random() * 1.4, s: 12 + Math.random() * 14, a: Math.random() * 6.28, w: 0.01 + Math.random() * 0.03, c: COL[i % COL.length], t: k === "halloween" ? EM[i % EM.length] : "\u2744" });
+  const step = () => {
+    fc.clearRect(0, 0, W, H);
+    fxP.forEach((p) => {
+      p.y += p.v; p.a += p.w; p.x += Math.sin(p.a) * 0.7;
+      if (p.y > H + 30) { p.y = -30; p.x = Math.random() * W; }
+      fc.save(); fc.translate(p.x, p.y);
+      if (k === "newyear") { fc.rotate(p.a * 3); fc.fillStyle = p.c; fc.fillRect(-4, -6, 8, 10); }
+      else { fc.font = (k === "halloween" ? p.s + 8 : p.s) + "px serif"; fc.textAlign = "center"; fc.fillStyle = "rgba(255,255,255,.92)"; fc.fillText(p.t, 0, 0); }
+      fc.restore();
+    });
+    fxRaf = requestAnimationFrame(step);
+  };
+  step();
+}
+function applySeason(k) {
+  k = SEAS[k] ? k : "";
+  const changed = k !== seasonK; seasonK = k;
+  document.documentElement.setAttribute("data-season", k);
+  const b = $("sbn"); b.hidden = !k; b.textContent = k ? SEAS[k].msg : "";
+  if (changed) fxStart(k);
+  renderSeason();
+}
+function renderSeason() {
+  const box = $("ssn"); box.textContent = "";
+  SEAS_ORDER.forEach((k) => {
+    const on = seasonK === k, r = el("div", "ss"), rt = el("span", "rt"), sw = el("button", "sw" + (on ? " on" : ""));
+    r.appendChild(el("span", "", SEAS[k].ico + " " + SEAS[k].label));
+    sw.type = "button"; sw.setAttribute("aria-pressed", String(on)); sw.setAttribute("aria-label", SEAS[k].label);
+    sw.disabled = seasonBusy;
+    sw.addEventListener("click", async () => {
+      seasonBusy = true; renderSeason();
+      try { await setDoc(doc(db, "settings", "season"), { active: on ? "" : k, updated: Date.now() }); } catch (e) {}
+      seasonBusy = false; renderSeason();
+    });
+    rt.appendChild(el("span", "", on ? "ON" : "OFF")); rt.appendChild(sw); r.appendChild(rt); box.appendChild(r);
+  });
+}
+let fxTo = 0;
+window.addEventListener("resize", () => { clearTimeout(fxTo); fxTo = setTimeout(() => { if (seasonK) fxStart(seasonK); }, 250); });
+renderSeason();
 const still = !("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const io = still ? null : new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } }), { threshold: 0.12 });
 document.querySelectorAll("#p-hm .rv").forEach((x) => {
