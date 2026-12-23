@@ -349,7 +349,7 @@ details.q[open] p{animation:dd .35s ease both}
     <div class="tabs" id="tabs"><button class="tab on" data-t="hm" type="button">Beranda</button><button class="tab" data-t="st" type="button">Paket Hosting</button><button class="tab" data-t="tk" type="button">Ticket</button><button class="tab" data-t="ad" id="tab-ad" type="button" hidden>Admin</button></div>
 
     <div id="p-hm">
-      <div class="hero"><img class="hero-bg" alt="" src="hero.gif" decoding="async">
+      <div class="hero"><img class="hero-bg" id="hero-bg" alt="" decoding="async" hidden>
         <div class="hero-t">
           <div class="badge">Hosting &amp; VPS Singapore</div>
           <h2><span>Hosting Murah</span><span class="grad">Performa Tinggi</span></h2>
@@ -453,6 +453,7 @@ const firebaseConfig = {
   appId: "1:443634252782:web:0cb513730209189663acff"
 };
 const ADMIN_EMAIL = "khalhosting@gmail.com";
+const HERO_GIF = ""; /* tempel link GIF langsung di sini, harus berakhiran .gif */
 /* ========================================= */
 
 const $ = (i) => document.getElementById(i);
@@ -954,6 +955,7 @@ $("nav").addEventListener("click", (e) => {
 });
 $("nav-out").addEventListener("click", () => { navSet(false); signOut(auth); });
 navSet(false);
+if (HERO_GIF) { const hb = $("hero-bg"); hb.onerror = () => { hb.hidden = true; }; hb.onload = () => { hb.hidden = false; }; hb.src = HERO_GIF; }
 const still = !("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const io = still ? null : new IntersectionObserver((es) => es.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } }), { threshold: 0.12 });
 document.querySelectorAll("#p-hm .rv").forEach((x) => {
